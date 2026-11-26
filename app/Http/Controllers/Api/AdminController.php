@@ -13,7 +13,7 @@ class AdminController extends Controller {
         $this->guard($r);
         $n = Record::selectRaw('user_id, count(*) as c')->where('type', 'tx')->where('deleted', false)->groupBy('user_id')->pluck('c', 'user_id');
         return User::where('role', 'user')->orderBy('id')->get()->map(fn ($u) => [
-            'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role,
+            'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'role' => $u->role,
             'active' => (bool) $u->active, 'created' => $u->created_at?->toDateString(), 'entries' => $n[$u->id] ?? 0,
         ]);
     }
