@@ -157,7 +157,7 @@ function authV(){const s=S.mode=='signup';return`<div class="auth"><div class="b
 <div class="card"><div class="seg"><button class="${!s?'on':''}" onclick="S.mode='login';S.err='';R()">Login</button><button class="${s?'on':''}" onclick="S.mode='signup';S.err='';R()">Sign up</button></div>
 ${s?'<label>Name</label><input id="nm" autocomplete="name">':''}<label>Email</label><input id="em" type="email" autocomplete="email">${s?'<label>Phone number (unique)</label>'+phoneField('ph',''):''}<label>Password</label>${pwField('pw',s?'new-password':'current-password','auth()')}
 <div class="err">${S.err}</div><button class="btn" onclick="auth()">${s?'Create account':'Login'}</button></div>
-<p class="mu" style="font-size:12px;margin-top:16px">Kmoney app brought you by InDigital</p></div>`}
+<a class="btn sec" href="install.html" style="display:block;text-align:center;text-decoration:none;margin-top:14px">📲 Save to Mobile</a><p class="mu" style="font-size:12px;margin-top:6px">Install Kmoney on your phone, step by step</p><p class="mu" style="font-size:12px;margin-top:16px">Kmoney app brought you by InDigital</p></div>`}
 
 const monthTx=()=>D().tx.filter(t=>t.date.startsWith(S.month)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 const cat=id=>D().cats.find(c=>c.id==id),acc=id=>D().accounts.find(c=>c.id==id);
