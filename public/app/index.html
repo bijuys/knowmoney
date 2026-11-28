@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10b981">
-<title>KPocket</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Kmoney</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f3f7f5;--card:#fff;--tx:#0f1f1c;--mu:#6b7c78;--br:#e2eae7;--pr:#10b981;--pr2:#0d9488;--inc:#059669;--exp:#e11d48;--tr:#6366f1;--sh:0 4px 20px rgba(16,60,50,.08)}
 :root:not([data-theme="light"]){}
@@ -51,9 +51,10 @@ label{font-size:12px;color:var(--mu);font-weight:600}
 .auth .card{text-align:left;margin-top:22px}.err{color:var(--exp);font-size:13px;min-height:18px;margin-bottom:6px}
 .mon{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .tag{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--br);color:var(--mu);font-weight:700}
+.pw{position:relative;margin:5px 0 10px}.pw input{margin:0;padding-right:48px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:0;color:var(--mu);width:38px;height:38px;display:grid;place-items:center;cursor:pointer;border-radius:10px}.eye:hover{color:var(--pr)}
 </style></head><body><div id="app"></div>
 <script>
-const LOGO=`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><path d="M12 26h40v22a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="#fff" opacity=".95"/><path d="M12 26l6-10h28l6 10z" fill="#fff" opacity=".55"/><path d="M26 31v16m0-8 12-8m-12 8 12 8" stroke="#0d9488" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+const LOGO=`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><circle cx="31" cy="33" r="19" fill="#fff"/><circle cx="31" cy="33" r="15" fill="none" stroke="#0f766e" stroke-opacity=".25" stroke-width="2"/><path d="M25 23v20M25 33l11-10M25 33l11 10" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M47 19l7-7M48 12h6v6" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
 const ICON='data:image/svg+xml,'+encodeURIComponent(LOGO);
 
 
@@ -74,6 +75,12 @@ function theme(t){if(t)DB.theme=t,save();if(DB.theme)document.documentElement.da
 function isDark(){return DB.theme?DB.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches}
 function seed(uid_){DB.data[uid_]={tomb:[],since:0,pushed:0,accounts:[{id:uid(),name:'Cash',open:0}],cats:[...['Salary','Other Income'].map(n=>({id:uid(),name:n,type:'income'})),...['Food','Transport','Bills','Shopping','Health','Entertainment'].map(n=>({id:uid(),name:n,type:'expense'}))],tx:[]}}
 function bal(a){return D().tx.reduce((s,t)=>t.type=='transfer'?s+(t.to==a.id?t.amt:0)-(t.acc==a.id?t.amt:0):t.acc==a.id?s+(t.type=='income'?t.amt:-t.amt):s,Number(a.open))}
+
+/* password field with show/hide eye */
+const SV='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+const EYE=SV+'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF=SV+'<path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.1A10.4 10.4 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></svg>';
+function pwField(id,ac,k){return`<div class="pw"><input id="${id}" type="password" autocomplete="${ac}" ${k?`onkeydown="if(event.key=='Enter')${k}"`:''}><button type="button" class="eye" aria-label="Show or hide password" onclick="togglePw('${id}',this)">${EYE}</button></div>`}
+function togglePw(id,b){const i=$(id),sh=i.type=='password';i.type=sh?'text':'password';b.innerHTML=sh?EYE_OFF:EYE}
 
 /* phone with country code (default India +91) */
 const CC=[['+91','India'],['+1','USA / Canada'],['+44','UK'],['+971','UAE'],['+966','Saudi Arabia'],['+974','Qatar'],['+965','Kuwait'],['+968','Oman'],['+973','Bahrain'],['+65','Singapore'],['+60','Malaysia'],['+61','Australia'],['+94','Sri Lanka'],['+977','Nepal'],['+880','Bangladesh'],['+92','Pakistan'],['+49','Germany'],['+33','France']];
@@ -141,16 +148,16 @@ function logout(){if(DB.token)api('/logout','POST').catch(()=>{});DB.sess=null;D
 function R(){const a=$('app');theme();
  if(!DB.sess){a.innerHTML=authV();return}
  const u=me(),adm=u.role=='admin';
- const top=`<div class="top"><div class="brand">${LOGO}KPocket${adm?' <span class="tag">ADMIN</span>':''}</div><span id="st" class="tag" style="margin-left:auto;margin-right:10px">${S.st||''}</span><button class="ib" onclick="theme(isDark()?'light':'dark');R()" title="Switch theme">${isDark()?'☀️':'🌙'}</button></div>`;
+ const top=`<div class="top"><div class="brand">${LOGO}Kmoney${adm?' <span class="tag">ADMIN</span>':''}</div><span id="st" class="tag" style="margin-left:auto;margin-right:10px">${S.st||''}</span><button class="ib" onclick="theme(isDark()?'light':'dark');R()" title="Switch theme">${isDark()?'☀️':'🌙'}</button></div>`;
  let body,nav;
  if(adm){body={users:usersV,profile:profileV}[S.tab]();nav=[['users','👥','Users'],['profile','🙍','Profile']]}
  else{body={home:homeV,tx:txV,accounts:accV,more:moreV}[S.tab]();nav=[['home','🏠','Home'],['tx','🧾','Journal'],['add','+','Add'],['accounts','🏦','Accounts'],['more','⚙️','More']]}
  a.innerHTML=top+body+`<div class="nav">${nav.map(n=>n[0]=='add'?`<button class="fab" onclick="openTx()"><span>+</span></button>`:`<button class="${S.tab==n[0]?'on':''}" onclick="S.tab='${n[0]}';R();scrollTo(0,0)"><span>${n[1]}</span>${n[2]}</button>`).join('')}${adm?`<button onclick="logout()"><span>🚪</span>Logout</button>`:''}</div>`+(S.m?sheet():'')}
-function authV(){const s=S.mode=='signup';return`<div class="auth"><div class="brand">${LOGO}<span>KPocket</span></div><div class="mu">Your daily expense journal</div>
+function authV(){const s=S.mode=='signup';return`<div class="auth"><div class="brand">${LOGO}<span>Kmoney</span></div><div class="mu">Your daily expense journal</div>
 <div class="card"><div class="seg"><button class="${!s?'on':''}" onclick="S.mode='login';S.err='';R()">Login</button><button class="${s?'on':''}" onclick="S.mode='signup';S.err='';R()">Sign up</button></div>
-${s?'<label>Name</label><input id="nm" autocomplete="name">':''}<label>Email</label><input id="em" type="email" autocomplete="email">${s?'<label>Phone number (unique)</label>'+phoneField('ph',''):''}<label>Password</label><input id="pw" type="password" autocomplete="${s?'new-password':'current-password'}" onkeydown="if(event.key=='Enter')auth()">
+${s?'<label>Name</label><input id="nm" autocomplete="name">':''}<label>Email</label><input id="em" type="email" autocomplete="email">${s?'<label>Phone number (unique)</label>'+phoneField('ph',''):''}<label>Password</label>${pwField('pw',s?'new-password':'current-password','auth()')}
 <div class="err">${S.err}</div><button class="btn" onclick="auth()">${s?'Create account':'Login'}</button></div>
-<p class="mu" style="font-size:12px;margin-top:14px">Demo admin: admin@kpocket.app / admin123</p></div>`}
+<p class="mu" style="font-size:12px;margin-top:16px">Kmoney app brought you by InDigital</p></div>`}
 
 const monthTx=()=>D().tx.filter(t=>t.date.startsWith(S.month)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 const cat=id=>D().cats.find(c=>c.id==id),acc=id=>D().accounts.find(c=>c.id==id);
@@ -184,7 +191,7 @@ function accV(){return`<h3>My accounts</h3><div class="card">${D().accounts.map(
 function moreV(){const l=ty=>D().cats.filter(c=>c.type==ty).map(c=>`<div class="row" onclick="S.m={k:'cat',id:'${c.id}'};R()"><div class="g">${esc(c.name)}</div><span class="mu">${c.budget?'Budget '+fmt(c.budget):'Edit'}</span></div>`).join('');
  return`<h3>Income categories</h3><div class="card">${l('income')}</div><h3>Expense categories</h3><div class="card">${l('expense')}</div><button class="btn sec" onclick="S.m={k:'cat'};R()">+ New category</button>
 <h3>Data</h3><button class="btn sec" onclick="csv()">Export CSV</button><h3>Account</h3>${profileV(1)}`}
-function profileV(x){const u=me();return(x?'':`<h3>My profile</h3>`)+`<div class="card"><label>Name</label><input id="pn" value="${esc(u.name)}"><label>Email</label><input id="pe" type="email" value="${esc(u.email)}"><label>Phone number (with country code)</label>${phoneField('pph',u.phone)}<label>Current password (only to change password)</label><input id="pcp" type="password" autocomplete="current-password"><label>New password (optional)</label><input id="pp" type="password" autocomplete="new-password"><button class="btn" onclick="saveProfile()">Save profile</button></div><button class="btn sec" onclick="logout()">Logout</button>`}
+function profileV(x){const u=me();return(x?'':`<h3>My profile</h3>`)+`<div class="card"><label>Name</label><input id="pn" value="${esc(u.name)}"><label>Email</label><input id="pe" type="email" value="${esc(u.email)}"><label>Phone number (with country code)</label>${phoneField('pph',u.phone)}<label>Current password (only to change password)</label>${pwField('pcp','current-password')}<label>New password (optional)</label>${pwField('pp','new-password')}<button class="btn" onclick="saveProfile()">Save profile</button></div><button class="btn sec" onclick="logout()">Logout</button>`}
 async function saveProfile(){const e=$('pe').value.trim().toLowerCase(),n=$('pn').value.trim(),p=$('pp').value,cp=$('pcp').value,ph=readPhone('pph');
  if(!n||!e)return alert('Name and email required');
  if(!validPhone(ph))return alert('Enter a valid phone number (India needs 10 digits)');
@@ -230,7 +237,7 @@ function saveCat(){const n=$('c_n').value.trim();if(!n)return;const d=D(),b=pars
  c.ts=Date.now();S.m=null;save();R()}
 function delCat(){const id=S.m.id;if(D().tx.some(t=>t.cat==id))return alert('Category is used by entries and cannot be deleted.');tomb('category',id);D().cats=D().cats.filter(c=>c.id!=id);S.m=null;save();R()}
 function csv(){const r=[['Date','Type','Amount','Account','To/Category','Description'],...D().tx.sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type,t.amt,acc(t.acc)?.name,t.type=='transfer'?acc(t.to)?.name:cat(t.cat)?.name,t.desc])];
- const b=new Blob([r.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kpocket.csv';a.click()}
+ const b=new Blob([r.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kmoney.csv';a.click()}
 
 (async()=>{load();DB.users=DB.users||[];if(DB.sess&&!DB.user)DB.sess=null;
  if(DB.sess)S.tab=me().role=='admin'?'users':'home';R();

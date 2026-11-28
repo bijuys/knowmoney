@@ -10,7 +10,7 @@ class AuthController extends Controller {
         return ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'phone' => $u->phone, 'role' => $u->role, 'active' => (bool) $u->active];
     }
     private function out(User $u): array {
-        return ['token' => $u->createToken('kpocket')->plainTextToken, 'user' => $this->u($u)];
+        return ['token' => $u->createToken('kmoney')->plainTextToken, 'user' => $this->u($u)];
     }
     public function register(Request $r) {
         $d = $r->validate(['name' => 'required|string|max:80', 'email' => 'required|email|unique:users', 'phone' => ['required', 'regex:/^\+\d{8,15}$/', 'unique:users,phone'], 'password' => 'required|min:6']);
